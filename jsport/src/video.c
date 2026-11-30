@@ -143,6 +143,13 @@ void Video_PutPixel(u32 x, s32 y, u8 col)
     if (off >= 0 && off < VRAM_SIZE / 4) vram[off * 4 + (x & 3)] = col;
 }
 
+/* ENH: the pixel Video_PutPixel(x, y) writes (0 outside VRAM). */
+u8 Video_GetPixel(u32 x, s32 y)
+{
+    int64_t off = (int64_t)y * VRAM_ROWB + (x >> 2);
+    return off >= 0 && off < VRAM_SIZE / 4 ? vram[off * 4 + (x & 3)] : 0;
+}
+
 /* 0x10108 Video_WaitVSync: wait for the start of the next retrace (the port presents the frame). */
 int Video_WaitVSync(void)
 {

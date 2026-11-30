@@ -701,7 +701,9 @@ void AeroOptions_Menu(void)
 static void save_name(char *name, int slot)
 {
     strcpy(name, DSTR(0x813C0));                                  /* "js_save.000" */
-    name[10] = (char)(name[10] + slot);                           /* F10 -> "js_save.00:" (Q4) */
+    /* ENH: F10 -> "js_save.010" (the original adds the slot to the last digit: F10 -> "js_save.00:", Q4) */
+    name[9] = (char)(name[9] + slot / 10);
+    name[10] = (char)(name[10] + slot % 10);
 }
 
 /* 0x3c0fb SaveGame_LoadMenu */
@@ -712,9 +714,7 @@ void SaveGame_LoadMenu(void)
     SaveGame_DrawLoadPrompt();
     int slot = Input_GetFKey();
     save_name(name, slot);
-    /* PORT: ':' is not a valid file name character under DOS either: fopen fails as on the PC (no NTFS
-     * stream syntax). */
-    FILE *f = strchr(name, ':') ? NULL : Platform_Fopen(name, DSTR(0x813CC));
+    FILE *f = Platform_Fopen(name, DSTR(0x813CC));
     if (!f) {
         Video_FillRect(0, 0, 0x140, 10, 0);
         Text_DrawSmall(0, 0, DSTR(0x813CF), 0);                   /* "Save file not found!" */
@@ -735,17 +735,14 @@ void SaveGame_LoadMenu(void)
     /* no fclose (game_flow.md Q5, kept) */
 }
 
-/* 0x3c367 SaveGame_Write(slot) */
-void SaveGame_Write(char slot)
+/* 0x3c367 SaveGame_Write(slot). ENH: returns false when the file cannot be created (the original fwrites
+ * through the NULL FILE* and stops with a DOS/4GW exception); the briefing says so. */
+bool SaveGame_Write(char slot)
 {
     char name[16];
     save_name(name, slot);
-    FILE *f = strchr(name, ':') ? NULL : Platform_Fopen(name, DSTR(0x813E4));   /* "wb" */
-    if (!f) {
-        /* PORT: the original fwrites through the NULL FILE* (F10 -> "js_save.00:", Q4) and stops with a
-         * DOS/4GW exception; the port stops with a message instead of a host crash (QUIRKS.md). */
-        FatalError(name, ": cannot be created (the original writes through a NULL FILE* here and stops with a DOS/4GW exception)", 1);
-    }
+    FILE *f = Platform_Fopen(name, DSTR(0x813E4));                /* "wb" */
+    if (!f) return false;
     static const u32 bytes[11] = { 0x902F0, 0x903E0, 0x904A8, 0x90314, 0x906A8, 0x909E4, 0x90078, 0x90710,
                                    0x909E0, 0x90544, 0x90944 };
     for (int i = 0; i < 11; i++) fwrite(DSEG(bytes[i]), 1, 1, f);
@@ -753,7 +750,27 @@ void SaveGame_Write(char slot)
     for (int i = 0; i < 4; i++) fwrite(DSEG(dwords[i]), 4, 1, f);
     for (int i = 0; i < 0x47; i++) fwrite(&g_PlaneUsed[i], 2, 1, f);
     for (int i = 0; i < 0x47; i++) fwrite(&g_WeaponStock[i], 2, 1, f);
-    fclose(f);
+    return fclose(f) == 0;
+}
+
+/* ENH: the briefing's save prompt line (y 0x8c on page 0): its background is kept before the prompt is
+ * drawn, so the line can be redrawn with the result of a save. */
+enum { SAVE_LINE_Y = 0x8c, SAVE_LINE_ROWS = 10 };
+static u8 s_SaveLineBg[SAVE_LINE_ROWS][0x140];
+
+static void save_line_keep(void)
+{
+    for (int y = 0; y < SAVE_LINE_ROWS; y++)
+        for (int x = 0; x < 0x140; x++) s_SaveLineBg[y][x] = Video_GetPixel((u32)x, SAVE_LINE_Y + y);
+}
+
+static void save_line_show(int slot, bool ok)
+{
+    char msg[48];
+    for (int y = 0; y < SAVE_LINE_ROWS; y++)
+        for (int x = 0; x < 0x140; x++) Video_PutPixel((u32)x, SAVE_LINE_Y + y, s_SaveLineBg[y][x]);
+    snprintf(msg, sizeof msg, ok ? "Game saved in slot %d" : "Cannot write the save file for slot %d", slot);
+    Text_DrawSmall(0xa0 - Text_WidthSmall(msg) / 2, SAVE_LINE_Y, msg, 0);
 }
 
 /* 0x3c56c SaveGame_DrawLoadPrompt */
@@ -1188,8 +1205,10 @@ void Mission_LoadBriefing(void)
     DS32(0x90300) = 1;
     g_HudMsgCount = 0;
     g_PickupY = 0x3e0;
-    if (g_StoryShown != 0 && g_Mission != 0 && g_GameMode == 0) {
+    bool save_ok = g_StoryShown != 0 && g_Mission != 0 && g_GameMode == 0;
+    if (save_ok) {
         g_LoopI = g_Mission;
+        save_line_keep();                                         /* ENH */
         memcpy(g_InfoText, DSTR(0x8117C), 36);                    /* "Press f1 to f10 to save the game..." */
         Text_DrawSmall(0xa0 - Text_WidthSmall(g_InfoText) / 2, 0x8c, g_InfoText, 0);
         g_EnemyGroundCount = 0;                  /* sic (Q19) */
@@ -1237,11 +1256,17 @@ void Mission_LoadBriefing(void)
         Text_DrawSmall(0xa0 - Text_WidthSmall(s_Tmp85048) / 2, 0x78, s_Tmp85048, 0);
     }
     DS32(0x90470) = 5;
-    WaitKey_Press();
+    if (save_ok) {
+        /* ENH: an F-key alone saves at once and the prompt line says so; confirm goes on. The original saved
+         * only when F1..F10 was held at the confirm (the slot scan below), with no message. */
+        int slot;
+        while ((slot = WaitKey_PressOrFKey()) != 0) save_line_show(slot, SaveGame_Write((char)slot));
+    } else {
+        WaitKey_Press();
+    }
     for (DS32(0x90470) = 0x3b; DS32(0x90470) < 0x45 && g_KeyDown[DS32(0x90470)] == 0; DS32(0x90470)++) {}
     if (DS32(0x90470) == 0x45) DS32(0x90470) = 0;
     else DS32(0x90470) -= 0x3a;
-    if (g_StoryShown != 0 && g_Mission != 0 && g_GameMode == 0 && DS32(0x90470) != 0) SaveGame_Write((char)DS32(0x90470));
     if (g_MissionActive == 0) Pal_Fade(0, 0x100, 0, 0x20);
     u16 x0 = g_MP_TargetX0;
     for (g_LoopI = 0; g_LoopI < g_WeaponCount; g_LoopI++)

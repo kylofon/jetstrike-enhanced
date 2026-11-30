@@ -110,6 +110,7 @@ void Video_Init(int view_w, int view_h);        /* PORT: installs the frame sour
 void Video_SetModeX(void);                      /* 0x10010 */
 void Video_SetTextMode(void);                   /* 0x100c2 */
 void Video_PutPixel(u32 x, s32 y, u8 col);      /* 0x100d0 */
+u8   Video_GetPixel(u32 x, s32 y);              /* ENH */
 int  Video_WaitVSync(void);                     /* 0x10108 */
 void Video_SelectPlane(int plane);              /* 0x105d9 */
 void Video_ClassicScreen(bool on);             /* ENH: show the 320x240 screen (HUD split at 175) while in a mission view */

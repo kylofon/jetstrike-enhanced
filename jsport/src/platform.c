@@ -300,6 +300,37 @@ int WaitKey_Press(void)
     return 0x44;                                  /* the last loop index; callers ignore it */
 }
 
+static int fkey_slot(void)
+{
+    for (int sc = 0x3b; sc < 0x45; sc++)
+        if (g_KeyDown[sc]) return sc - 0x3a;
+    return 0;
+}
+
+/* ENH: WaitKey_Press for the briefing save prompt: also returns as soon as an F-key goes down, with its slot
+ * 1..10; 0 = confirmed (after the release). An F-key already down when called counts only once released. */
+int WaitKey_PressOrFKey(void)
+{
+    g_SavedPage = Video_GetPage();
+    g_WaitCount = g_WaitCountInit;
+    Input_ReadControls();
+    int held = fkey_slot();
+    while (!confirm()) {
+        int fk = fkey_slot();
+        if (fk != 0 && fk != held) return fk;
+        held = fk;
+        Input_ReadControls();
+        Video_WaitVSync();
+    }
+    Input_ReadControls();
+    while (confirm() && g_Lives > -999) {
+        Input_ReadControls();
+        Video_WaitVSync();
+    }
+    g_WaitCountInit = 0;
+    return 0;
+}
+
 /* ---------------------------------------------------------------- random numbers */
 
 /* 0x489c6 Watcom rand() */

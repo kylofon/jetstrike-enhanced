@@ -105,6 +105,7 @@ int  Input_GetFKey(void);                        /* 0x3c5b0 */
 int  Input_GetKeyCode_Stub(void);                /* 0x1169d */
 void WaitKey_Release(void);                      /* 0x45144 */
 int  WaitKey_Press(void);                        /* 0x45233 */
+int  WaitKey_PressOrFKey(void);                  /* ENH: briefing save prompt; F-key slot 1..10 or 0 = confirmed */
 /* PORT: one step of a busy loop on ISR-updated memory (platform.md Q9): pump events, present when a
  * retrace has passed, sleep briefly. */
 void Platform_Spin(void);

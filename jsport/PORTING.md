@@ -205,8 +205,9 @@ JS_KEYS="1.5:39,3:01" JS_AUDIO_DUMP=work/snap/mix.wav jsport/build/jsport.exe --
   (events, present, 0.5 ms sleep).
 * Joystick: `Joystick_Poll` reads the first SDL gamepad and places the counts around the JS.CFG thresholds;
   with the joystick off in JS.CFG (the shipped file) a connected gamepad still gives direction bits and fire.
-* Save slot F10 (`js_save.00:`): loading says "Save file not found!" as on DOS; saving stops with a FatalError
-  where the original writes through a NULL `FILE*` (QUIRKS.md).
+* ENH: save slot F10 is `js_save.010` (the original's `js_save.00:` cannot be loaded and crashes on save,
+  QUIRKS.md). At a briefing that offers saving, an F-key alone saves (the original needed it held at the
+  confirm) and the prompt line reports "Game saved in slot N", or that the file could not be written.
 
 * CD check / MSCDEX, the 2 MB memory probe, DPMI, INT 8 / INT 9 vectors, `Video_BenchmarkSpeed`.
 * Sound Blaster: detection, DMA ring, IRQ, the 50 Hz chunk throttle (sound.md §2.13); the mono mixer

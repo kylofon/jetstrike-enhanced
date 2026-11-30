@@ -173,7 +173,7 @@ void Zone_Add(int id, int x1, int y1, int x2, int y2);   /* 0x11d02 */
 int  Zone_HitTest(int x, int y);         /* 0x11dbc */
 void Zone_Clear(void);                   /* 0x11e64 */
 void SaveGame_LoadMenu(void);            /* 0x3c0fb */
-void SaveGame_Write(char slot);          /* 0x3c367 */
+bool SaveGame_Write(char slot);          /* 0x3c367; ENH: false = file not created */
 void SaveGame_DrawLoadPrompt(void);      /* 0x3c56c */
 void Mission_Setup(void);                /* 0x212ac */
 void Weapons_ReturnUnused(void);         /* 0x22223 */
