@@ -7,6 +7,8 @@ launchers it is modelled on.
 
 ## The window
 
+The window shows only the game's files; the settings are on pages of the **Game settings** menu.
+
 * **Game files**
   * **Folder**: the folder with the original game's files (default `Game` beside the launcher).
   * **Program**: `jsport.exe` (default: beside the launcher).
@@ -17,24 +19,46 @@ launchers it is modelled on.
     music. **Rip CD music...** asks for the CD image's `.cue` file and writes the 14 tracks from the image it names
     (raw 2352-byte sectors, `.img` / `.bin`) to the game folder's `MUSIC` folder, with a progress bar. It is
     `tools/cdrip.py` in C++ (`rip.cpp`) and writes the same files byte for byte.
-* **Game settings (JS.CFG)**: CD music, sound effects, detail (parallax) and joystick on / off.
-* **Keys (JS.CFG)**: the 18 keys the game reads. Pick a key from the list or press **Set...** and the key itself
-  (Esc, Tab and Enter count as keys there; Cancel keeps the old one). Grey arrows, Home, End and so on are the
-  keypad's keys, and right Ctrl / Alt the left ones, as the game's keyboard handler sees them. A warning shows when
-  one key does two things. **Original keys** puts back the shipped ones.
-* **Port options**: **View size** (`--view WxH`: a preset from 320 × 240, the original, to 960 × 540, or a custom size, width a
-  multiple of 16; the default is 640 × 360), **Window size** (`--scale`: the view times 1 to 6; the game lowers it
-  until it fits the desktop), **Start in full screen** (`--fullscreen`; Alt+Enter switches)
-  and **Skip the intro** (`--no-intro`).
-* **Other keys in the game**: the keys that can't be changed.
 * **Play** starts the game (and writes `JS.CFG` first if the folder has none: the game stops without it); the
-  launcher stays open. **About**: version, author and links.
+  launcher stays open.
 
-### JS.CFG
+## Menus
 
-The settings of the two JS.CFG boxes live in the game folder's `JS.CFG`, read when the launcher starts (or the
-folder changes) and written at once on every change, in the original format: 60 bytes, 30 little-endian words
-(`port/spec/platform.md` §3.1, `port/formats/data.md`), so the DOS game and `CONFIG.EXE` still read it. Keys are
+* **File**: **Exit**.
+* **Game settings**: each item shows its page in the window in place of the game files, with **Apply** (the
+  default button: keeps the changes and saves them) and **Cancel** (or Esc: puts back the values the page had when
+  it was opened). The menu's items are greyed out while a page is open. The window is 520 DIP wide on every page
+  (780 on Key bindings, which has two columns) and takes the height of the page; long lines wrap.
+  * **Options…**: **Joystick on** (JS.CFG) and **Skip the intro** (`--no-intro`).
+  * **Graphics…**: **View size** (`--view WxH`: a preset from 320 × 240, the original, to 960 × 540, or a
+    custom size, width a multiple of 16; the default is 640 × 360), **Window size** (`--scale`: the view times 1 to
+    6; the game lowers it until it fits the desktop), **Start in full screen** (`--fullscreen`; Alt+Enter
+    switches) and **Detail (parallax scrolling)** (JS.CFG).
+  * **Sound…**: **CD music** and **Sound effects** (JS.CFG).
+    On these three pages **Apply** writes the JS.CFG settings to `JS.CFG`, only if one changed, and saves the
+    rest to `settings.ini`; the blue (i) after a JS.CFG setting says where it is kept. These pages hold one
+    section each, so they have no heading.
+  * **Key bindings…**:
+    * **Keys (JS.CFG)**: the 18 keys the game reads, a key button per action. Click one and press the new key
+      ("Press new key"; Tab and Enter count as keys, Esc cancels). A key JS.CFG can't hold (Windows, Menu, Pause,
+      Print Screen) is refused with a note and the prompt keeps waiting. A key another action already has can be
+      moved after a question; that action then gets this one's old key (JS.CFG has no "no key"). Keys that differ
+      from the shipped ones are shown in bold. Grey arrows, Home, End and so on are the keypad's keys, and right
+      Ctrl / Alt the left ones, as the game's keyboard handler sees them. A warning shows when one key does two
+      things (only possible with a JS.CFG written elsewhere).
+    * **Keys that keep their job**: the keys that can't be changed.
+    * **Default** puts back the shipped keys (the only way back to Esc, which the prompt keeps for cancelling),
+      **Apply** writes the keys to `JS.CFG` (only if one changed) and goes back, **Cancel** goes back without
+      changing them.
+* **About**: version, author and links.
+
+## JS.CFG
+
+The settings and the keys live in the game folder's `JS.CFG`, read when the launcher starts (or the folder
+changes) and written on **Apply** of Options, Graphics, Sound or Key bindings when one of its settings changed (Apply alone never
+creates it), and by **Play** when the folder has none, in the original format:
+60 bytes, 30 little-endian words (`port/spec/platform.md` §3.1, `port/formats/data.md`), so the DOS game and
+`CONFIG.EXE` still read it. Keys are
 stored as PC set-1 scancodes. Without a `JS.CFG` the launcher shows the shipped file's settings, the ones
 `CONFIG.EXE` writes for the original keys (it has no defaults of its own: it asks for every key).
 
@@ -44,7 +68,7 @@ SDL gamepad (stick or D-pad, south button fires the guns), with the joystick on 
 switched on and the file's four calibration words are unusable (zero, or not left < right and up < down), the
 launcher writes the shipped file's values, which the port only uses as neutral thresholds.
 
-### settings.ini
+## settings.ini
 
 The rest (folder, program, port options, window position, the folder of the last `.cue`) is remembered in
 `%APPDATA%\JetStrike\settings.ini` (`~/.config/jetstrike` on Linux). A folder or program left at its default is
@@ -83,7 +107,8 @@ jsport/build/JetStrike.exe --rip Jetstrik/CD/Jetstrike.cue /tmp/music   # rip as
 ## Files
 
 * `app.cpp`: the wxWidgets application and the two developer checks.
-* `launcher.h`, `launcher.cpp`: the window, the key capture and the About box.
+* `launcher.h`, `launcher.cpp`: the window, its menus, the Game settings pages (Options, Graphics, Sound, Key
+  bindings), the "Press new key" prompt and the About box.
 * `jscfg.h`, `jscfg.cpp`: `JS.CFG`, the key slots, key names and the set-1 scancode of a key press.
 * `rip.h`, `rip.cpp`: the `.cue` parser and the CD music rip.
 * `game.h`, `game.cpp`: the file checks and starting the game.

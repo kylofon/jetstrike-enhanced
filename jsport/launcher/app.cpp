@@ -107,9 +107,9 @@ public:
         if (argc >= 3 && argv[1] == "--selftest-cfg") return Headless(SelfTestCfg(argv[2]));
         if (argc >= 4 && argv[1] == "--rip") return Headless(Rip(argv[2], argv[3]));
         if (!wxApp::OnInit()) return false;
-        auto* dialog = new LauncherDialog;
-        SetTopWindow(dialog);
-        dialog->Show();
+        auto* frame = new LauncherFrame;
+        SetTopWindow(frame);
+        frame->Show();
         return true;
     }
     int OnRun() override { return headless_ ? exitCode_ : wxApp::OnRun(); }

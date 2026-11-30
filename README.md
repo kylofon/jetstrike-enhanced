@@ -31,7 +31,7 @@ included.
    press **Play**. (`jsenh.exe` also starts on its own with `Game` beside it.)
 
 Keep the folder somewhere you can write, such as Documents, not Program Files: the game writes `JS.CFG` and the
-saved games (`js_save.000` … `js_save.009`) in the game folder. If Windows says "Windows protected your PC", click
+saved games (`js_save.001` … `js_save.010`) in the game folder. If Windows says "Windows protected your PC", click
 **More info**, then **Run anyway**. Alt+Enter switches to full screen.
 
 ## What is different from the original
@@ -55,20 +55,25 @@ saved games (`js_save.000` … `js_save.009`) in the game folder. If Windows say
 
 `JetStrikeEnhanced.exe` replaces the original's `CONFIG.EXE` and starts the game (`jsport/launcher/README.md`):
 
-* **Game files**: the game folder and `jsenh.exe`, with a check that the files are there, and whether the CD
-  music has been ripped. **Rip CD music…** writes the tracks from a CD image (`.cue` + raw `.img`/`.bin`).
-* **JS.CFG**: CD music, sound effects, detail (parallax backdrops), joystick, and the 18 game keys, saved in the
-  original's `JS.CFG` format.
-* **Port options**: view size, window size, full screen, skip the intro.
+* The window shows the **Game files**: the game folder and the program, with a check that the files are there, and
+  whether the CD music has been ripped. **Rip CD music…** writes the tracks from a CD image (`.cue` + raw
+  `.img`/`.bin`).
+* The **Game settings** menu shows each group of settings on its own page (Apply / Cancel):
+  * **Options…**: joystick (saved in the original's `JS.CFG` format), skip the intro.
+  * **Graphics…**: view size, window size, full screen, detail (parallax backdrops, in `JS.CFG`).
+  * **Sound…**: CD music and sound effects (in `JS.CFG`).
+  * **Key bindings…**: the 18 game keys, saved in `JS.CFG`.
 
 Settings are remembered in `%APPDATA%\JetStrikeEnhanced\settings.ini`.
 
 ## Controls
 
-The flight keys are set in the launcher (the original keys: arrows to fly, Space to fire the gun, Alt / Ctrl the
+The flight keys are set in the launcher, **Game settings > Key bindings…** (click a key, press the new one; keys
+that differ from the original are bold). The original keys: arrows to fly, Space to fire the gun, Alt / Ctrl the
 left / right weapon, Enter switches hover / agile, U undercarriage, E eject, P pause, Tab autothrottle, B
-briefing, keypad `*` + arrows look around, Backspace follow view, Shifts change page in the selection screens).
-Fixed keys: 1 … 9, 0 throttle; F1 … F10 save / load slot at the briefing; Space / Enter confirm; land and stop at
+briefing, keypad `*` + arrows look around, Backspace follow view, Shifts change page in the selection screens.
+Fixed keys: 1 … 9, 0 throttle; F1 … F10 save to a slot at a briefing that shows "Press f1 to f10 to save" (the line
+then confirms the save) and load a slot from Load game; Space / Enter confirm; land and stop at
 your base and hold Down to rearm; Esc or D ends the intro. A gamepad works as the joystick.
 
 ## How it was made
